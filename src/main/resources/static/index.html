@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Japan Gourmet & Weather Map · Spring AI</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="app-shell">
+    <!-- 좌측 / 메인 지도 영역 -->
+    <section class="map-stage" aria-label="지도 및 검색 영역">
+        <div id="map" class="map-canvas"></div>
+
+        <!-- 좌측 상단: Date Picker(날짜) -->
+        <div class="top-left-controls">
+            <div class="toolbar-card">
+                <div class="date-group">
+                    <label for="visitDateInput" class="date-label">방문 날짜</label>
+                    <input type="date" id="visitDateInput" class="date-input">
+                </div>
+            </div>
+
+            <!-- 빠른 지역 이동 칩 -->
+            <div class="city-presets" role="group" aria-label="주요 지역 빠른 이동">
+                <button type="button" class="preset-chip active" data-lat="35.681236" data-lng="139.767125" data-name="도쿄역">도쿄</button>
+                <button type="button" class="preset-chip" data-lat="35.693840" data-lng="139.703549" data-name="신주쿠">신주쿠</button>
+                <button type="button" class="preset-chip" data-lat="34.668726" data-lng="135.501297" data-name="오사카 도톤보리">오사카</button>
+                <button type="button" class="preset-chip" data-lat="35.003656" data-lng="135.778580" data-name="교토 기온">교토</button>
+                <button type="button" class="preset-chip" data-lat="33.590184" data-lng="130.401689" data-name="후쿠오카 텐진">후쿠오카</button>
+                <button type="button" class="preset-chip" data-lat="43.062096" data-lng="141.354376" data-name="삿포로">삿포로</button>
+                <button type="button" class="preset-chip" data-lat="37.566535" data-lng="126.977969" data-name="서울">서울</button>
+            </div>
+
+            <!-- 현재 화면 주변 음식점 결과 패널 -->
+            <div class="search-results-panel hidden" id="searchResultsPanel" aria-live="polite">
+                <div class="panel-header">
+                    <div class="panel-title-wrap">
+                        <span class="panel-badge">주변 음식점</span>
+                        <h2 id="searchPanelTitle">검색 결과</h2>
+                    </div>
+                    <button type="button" class="panel-close-btn" id="closeSearchPanelBtn" aria-label="검색 패널 닫기">✕</button>
+                </div>
+                <div class="panel-body" id="searchPanelBody"></div>
+            </div>
+        </div>
+
+        <!-- 좌측 하단: 좌표(위도/경도) 및 선택 날짜 날씨 HUD -->
+        <div class="map-hud">
+            <div class="coord-card">
+                <div class="coord-header">
+                    <span class="coord-title">📍 선택된 좌표</span>
+                    <div class="coord-actions">
+                        <span class="place-tag" id="selectedPlaceLabel">도쿄역</span>
+                        <button type="button" class="copy-btn" id="copyCoordsBtn" title="좌표 복사">복사</button>
+                    </div>
+                </div>
+                <div class="coord-grid">
+                    <div class="coord-item">
+                        <span class="coord-label">위도 (Latitude)</span>
+                        <strong class="coord-value" id="latDisplay">35.681236</strong>
+                    </div>
+                    <div class="coord-item">
+                        <span class="coord-label">경도 (Longitude)</span>
+                        <strong class="coord-value" id="lngDisplay">139.767125</strong>
+                    </div>
+                </div>
+                <p class="coord-hint">지도를 클릭하거나 마커를 드래그하면 위도·경도가 변경됩니다.</p>
+            </div>
+
+            <div class="weather-card" id="weatherCard">
+                <div class="weather-header">
+                    <span class="weather-title">🌤️ 선택 날짜 날씨</span>
+                    <span class="weather-date-badge" id="weatherDateBadge">-</span>
+                </div>
+                <div class="weather-body" id="weatherBody">
+                    <span class="weather-muted">날씨 정보를 불러오는 중...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하단 중앙: 현재 위치(선택 좌표) 기준 화면 내 음식점 찾기 -->
+        <button type="button" class="nearby-search-btn" id="nearbySearchBtn">
+            <span class="nearby-icon" aria-hidden="true">🍜</span>
+            <span class="nearby-label">현재 위치에서 음식점 찾기</span>
+        </button>
+
+        <!-- 모바일용 챗봇 열기 버튼 -->
+        <button type="button" class="mobile-chat-fab" id="openMobileChatBtn" aria-label="AI 챗봇 열기">
+            💬 AI 챗봇
+        </button>
+    </section>
+
+    <!-- 우측 사이드바: AI 챗봇 창 -->
+    <aside class="chat-sidebar" id="chatSidebar" aria-label="AI 챗봇 사이드바">
+        <header class="chat-header">
+            <div class="brand">
+                <div class="brand-badge">AI</div>
+                <div class="brand-title">
+                    <h1>맛집·날씨 AI 가이드</h1>
+                    <span>연결: GET /stream (SSE)</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="clearChatBtn" title="대화 초기화">초기화</button>
+                <button type="button" class="icon-btn mobile-only" id="closeMobileChatBtn" aria-label="챗봇 닫기">✕</button>
+            </div>
+        </header>
+
+        <!-- 지도 좌표 / 날짜 컨텍스트 바 -->
+        <div class="context-bar">
+            <label class="context-toggle">
+                <input type="checkbox" id="includeContextCheckbox" checked>
+                <span>지도 좌표·날짜를 질문에 자동 포함</span>
+            </label>
+            <div class="context-chips">
+                <span class="ctx-chip" id="ctxCoordChip">📍 35.6812, 139.7671</span>
+                <span class="ctx-chip" id="ctxDateChip">📅 -</span>
+            </div>
+        </div>
+
+        <main class="messages" id="messages">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🗾</div>
+                <h2>어디로 맛집 여행 가시나요?</h2>
+                <p>지도에서 원하는 위치를 찍고 좌측 상단에서 날짜를 선택해 보세요. 선택된 좌표와 날짜를 기준으로 날씨와 맛집을 바로 물어볼 수 있습니다.</p>
+                <div class="suggestions">
+                    <button type="button" class="suggestion-chip">선택한 위치와 날짜의 날씨 알려줘</button>
+                    <button type="button" class="suggestion-chip">이 근처 라멘집 추천해줘</button>
+                    <button type="button" class="suggestion-chip">이 날 저녁 먹으러 가기 괜찮을까? 근처 이자카야도 알려줘</button>
+                    <button type="button" class="suggestion-chip">이 날짜 시간대별 기온과 옷차림 추천해줘</button>
+                </div>
+            </div>
+        </main>
+
+        <form class="composer" id="chatForm">
+            <textarea
+                id="promptInput"
+                rows="1"
+                placeholder="질문을 입력하세요... (Enter 전송, Shift+Enter 줄바꿈)"
+            ></textarea>
+            <button type="submit" class="send-btn" id="sendBtn">전송</button>
+        </form>
+    </aside>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

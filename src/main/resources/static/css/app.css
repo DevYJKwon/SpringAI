@@ -1,0 +1,868 @@
+:root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-glass: rgba(255, 255, 255, 0.94);
+    --surface-alt: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #e11d48;
+    --user-bg: #2563eb;
+    --user-text: #ffffff;
+    --danger: #dc2626;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+    --sidebar-width: 410px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 전체 2단 레이아웃 */
+.app-shell {
+    display: flex;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* 좌측 지도 영역 */
+.map-stage {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+}
+
+.map-canvas {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* 좌측 상단 컨트롤 (검색창 + Date Picker + 도시 프리셋) */
+.top-left-controls {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: calc(100% - 76px);
+    pointer-events: none;
+}
+
+.top-left-controls > * {
+    pointer-events: auto;
+}
+
+.toolbar-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow-md);
+    flex-wrap: wrap;
+    align-self: flex-start;
+}
+
+.date-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.date-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.date-input {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.date-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* 도시 프리셋 칩 */
+.city-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.preset-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-glass);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
+}
+
+.preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.preset-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+/* 식당 검색 결과 패널 */
+.search-results-panel {
+    width: min(440px, 100%);
+    max-height: 320px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.panel-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.panel-header h2 {
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.panel-close-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.panel-close-btn:hover {
+    background: var(--surface-alt);
+    color: var(--text);
+}
+
+.panel-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.restaurant-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.restaurant-item {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.restaurant-item:hover {
+    border-color: var(--primary);
+}
+
+.restaurant-item h3 {
+    font-size: 13.5px;
+    margin-bottom: 3px;
+}
+
+.restaurant-item p {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* 좌측 하단 좌표 & 날씨 HUD */
+.map-hud {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+    max-width: calc(100% - 76px);
+    pointer-events: none;
+}
+
+.coord-card,
+.weather-card {
+    pointer-events: auto;
+    background: var(--surface-glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow-md);
+}
+
+.coord-card {
+    min-width: 270px;
+}
+
+.coord-header,
+.weather-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.coord-title,
+.weather-title {
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.coord-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.place-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.copy-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.copy-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+.coord-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.coord-item {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 9px;
+}
+
+.coord-label {
+    display: block;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.coord-value {
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text);
+}
+
+.coord-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.weather-card {
+    min-width: 230px;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.weather-date-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.weather-body {
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.weather-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.weather-emoji {
+    font-size: 26px;
+    line-height: 1;
+}
+
+.weather-temp {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.weather-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.weather-muted {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* 우측 사이드바: 챗봇 */
+.chat-sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    height: 100%;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 1100;
+}
+
+.chat-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+}
+
+.brand-title h1 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.brand-title span {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+    background: var(--surface-alt);
+    color: var(--text);
+}
+
+.mobile-only {
+    display: none;
+}
+
+.context-bar {
+    padding: 10px 16px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.context-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.context-toggle input {
+    accent-color: var(--primary);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+.context-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ctx-chip {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f8fafc;
+}
+
+.empty-state {
+    margin: auto;
+    text-align: center;
+    padding: 12px;
+    color: var(--text-muted);
+}
+
+.empty-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.empty-state h2 {
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+.empty-state p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.suggestion-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.suggestion-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    max-width: 88%;
+    gap: 4px;
+}
+
+.message.user {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.message.assistant {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.message-role {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0 4px;
+}
+
+.bubble {
+    padding: 10px 13px;
+    border-radius: 13px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.message.user .bubble {
+    background: var(--user-bg);
+    color: var(--user-text);
+    border-bottom-right-radius: 4px;
+}
+
+.message.assistant .bubble {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+}
+
+.message.error .bubble {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: var(--danger);
+}
+
+.cursor {
+    display: inline-block;
+    width: 6px;
+    height: 14px;
+    background: var(--primary);
+    margin-left: 3px;
+    vertical-align: text-bottom;
+    animation: blink 0.9s infinite;
+}
+
+@keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.composer {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.composer textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.45;
+    min-height: 42px;
+    max-height: 130px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.composer textarea:focus {
+    border-color: var(--primary);
+}
+
+.send-btn {
+    border: none;
+    border-radius: 11px;
+    padding: 0 16px;
+    height: 42px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.send-btn.stop {
+    background: var(--danger);
+}
+
+.mobile-chat-fab {
+    display: none;
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1050;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+}
+
+/* 하단 중앙: 현재 위치에서 음식점 찾기 */
+.nearby-search-btn {
+    position: absolute;
+    left: 50%;
+    bottom: var(--nearby-btn-bottom, 24px);
+    transform: translateX(-50%);
+    z-index: 1040;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 20px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease, bottom 0.15s ease;
+}
+
+.nearby-search-btn:hover {
+    background: #be123c;
+    transform: translateX(-50%) translateY(-1px);
+}
+
+.nearby-search-btn:disabled {
+    opacity: 0.75;
+    cursor: progress;
+}
+
+.nearby-search-btn.loading .nearby-icon {
+    display: inline-block;
+    animation: nearby-spin 0.9s linear infinite;
+}
+
+@keyframes nearby-spin {
+    to { transform: rotate(360deg); }
+}
+
+.restaurant-summary {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.restaurant-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.restaurant-item .restaurant-thumb {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--surface-alt);
+}
+
+.restaurant-item .restaurant-info {
+    min-width: 0;
+}
+
+.restaurant-item.active {
+    border-color: var(--accent);
+}
+
+.restaurant-popup {
+    font-size: 12.5px;
+    line-height: 1.5;
+    max-width: 240px;
+}
+
+.restaurant-popup strong {
+    font-size: 13.5px;
+}
+
+.restaurant-popup a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* 태블릿 / 모바일 대응 */
+@media (max-width: 960px) {
+    .chat-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(100vw, 400px);
+        transform: translateX(100%);
+        transition: transform 0.22s ease;
+        box-shadow: var(--shadow-md);
+    }
+
+    .chat-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .mobile-only {
+        display: inline-block;
+    }
+
+    .mobile-chat-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .top-left-controls {
+        max-width: calc(100% - 32px);
+    }
+
+    .map-hud {
+        max-width: calc(100% - 32px);
+        bottom: 70px;
+    }
+}
+
+@media (max-width: 600px) {
+    .date-group {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .date-input {
+        flex: 1;
+    }
+
+    .weather-card {
+        display: none;
+    }
+}
